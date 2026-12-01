@@ -30,7 +30,7 @@
 --------------------------------------------------------------------------------
 
 local ADDON_NAME, ns = ...
-local VERSION = "1.1.2"
+local VERSION = "1.1.3"
 local db   -- active profile table; re-pointed by ns.SetDB on a profile switch
 
 -- the modern clients (WoW Forever, Retail) have issecretvalue; Era and TBC
@@ -164,7 +164,7 @@ local groupHeaders = {}   -- [1..8]
 local groupTitles  = {}   -- [1..8]
 local headerAll           -- combined flow header
 local headerMT, headerMA, headerPets
-local headerParty         -- the 5-player party (showParty, never in a raid)
+local headerParty         -- the 5-player party (showParty; kept out of a raid by a state driver)
 local titleMT, titleMA, titlePets, titleParty
 local allButtons   = {}   -- every styled secure unit button
 local tankButtons  = {}   -- mt/ma buttons only (target/ToT ticker)
@@ -1833,15 +1833,21 @@ local function DoApplyLayout()
         headerAll:Show()
     end
 
-    -- the party: where Group 1 stands (a party never shares the screen
-    -- with the raid's groups - its header shows nothing in a raid)
+    -- the party: where Group 1 stands, so it must never share the screen
+    -- with the raid's groups. A header told only "showParty" does NOT stay
+    -- empty in a raid: the game's group header falls through to the party
+    -- (IsInGroup is true in a raid) and draws your own subgroup, which then
+    -- lay over Group 1's first frames with other names showing through
+    -- (2026-11-30, Zac: "in group 1 its like there are names overlapping").
+    -- So the game itself hides it in a raid, in a fight too.
     if headerParty then
         if PartyOn() then
             PlaceBlock(titleParty, headerParty, leadCols * step, 0)
             headerParty:SetAttribute("initialConfigFunction", snippet)
             headerParty:SetAttribute("showPlayer", db.partyPlayer and true or false)
-            headerParty:Show()
+            RegisterStateDriver(headerParty, "visibility", "[group:raid] hide; show")
         else
+            UnregisterStateDriver(headerParty, "visibility")
             titleParty:Hide()
             headerParty:Hide()
         end

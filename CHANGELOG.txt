@@ -1,6 +1,10 @@
 OldRaidFrames - Changelog
 =========================
 
+v1.1.3 (2026-12-01)
+- In a raid, with party frames on, your own party was also drawn over
+  Group 1. Fixed.
+
 v1.1.2 (2026-11-27)
 - The website has a new address: zacaddons.com. /orf report,
   /orf suggest, /orf site and the Report and Suggest buttons now open it.
