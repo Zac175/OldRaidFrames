@@ -30,7 +30,7 @@
 --------------------------------------------------------------------------------
 
 local ADDON_NAME, ns = ...
-local VERSION = "1.1.3"
+local VERSION = "1.1.4"
 local db   -- active profile table; re-pointed by ns.SetDB on a profile switch
 
 -- the modern clients (WoW Forever, Retail) have issecretvalue; Era and TBC
@@ -749,6 +749,8 @@ local function UpdateHiddenHealth(btn, unit, cur, max)
     end
 end
 
+local UpdateCenterIcon   -- (below; a unit coming back to life refreshes it)
+
 local function UpdateHealth(btn)
     local unit = btn.unit
     if not UnitIsConnected(unit) then
@@ -772,8 +774,16 @@ local function UpdateHealth(btn)
     btn.health:SetMinMaxValues(0, max)
     btn.health:SetValue(cur)
 
+    -- dead <-> alive: the res icon follows (the game can go on saying a
+    -- res is coming after the player is back up, with no event to say not)
+    local dead = UnitIsDeadOrGhost(unit) and true or false
+    if btn.wasDead ~= dead then
+        btn.wasDead = dead
+        UpdateCenterIcon(btn)
+    end
+
     -- status text (the old "Health Text" raid-profile option)
-    if UnitIsDeadOrGhost(unit) then
+    if dead then
         btn.statusText:SetText(DEAD or "Dead")
         btn.statusText:SetTextColor(GRAY[1], GRAY[2], GRAY[3])
         btn.statusText:Show()
@@ -912,7 +922,7 @@ local function UpdateLeaderIcon(btn)
     end
 end
 
-local function UpdateCenterIcon(btn)
+function UpdateCenterIcon(btn)
     local unit = btn.unit
     local status = GetReadyCheckStatus and GetReadyCheckStatus(unit)
     if status == "ready" then
@@ -924,7 +934,7 @@ local function UpdateCenterIcon(btn)
     elseif status == "waiting" then
         btn.centerIcon:SetTexture(TEX_RC_WAIT)
         btn.centerIcon:Show()
-    elseif UnitHasIncomingResurrection and UnitHasIncomingResurrection(unit) then
+    elseif UnitHasIncomingResurrection and UnitIsDeadOrGhost(unit) and UnitHasIncomingResurrection(unit) then
         btn.centerIcon:SetTexture(TEX_REZ)
         btn.centerIcon:Show()
     else
