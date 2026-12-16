@@ -30,7 +30,7 @@
 --------------------------------------------------------------------------------
 
 local ADDON_NAME, ns = ...
-local VERSION = "1.1.4"
+local VERSION = "1.1.5"
 local db   -- active profile table; re-pointed by ns.SetDB on a profile switch
 
 -- the modern clients (WoW Forever, Retail) have issecretvalue; Era and TBC
@@ -2010,8 +2010,7 @@ local function BuildDragOverlay()
     label:SetPoint("CENTER")
     label:SetText("OldRaidFrames\n|cffffffffdrag to move  --  right-click: settings|r")
 
-    -- right-click anywhere on the overlay opens the options panel, so the
-    -- frames are configurable from inside Edit Mode without typing /orf
+    -- right-click anywhere on the overlay opens the options panel
     dragOverlay:RegisterForClicks("RightButtonUp")
     dragOverlay:SetScript("OnClick", function(self, button)
         if button == "RightButton" and ns.ToggleOptionsPanel then
@@ -2041,48 +2040,6 @@ local function SetLocked(locked)
         UpdateTitles()
         QueueLayout()
     end)
-end
-
---------------------------------------------------------------------------------
--- Edit Mode integration (1.15.9 Midnight UI)
---
--- The frames are custom secure headers, not Edit Mode systems -- registering
--- those with the manager is not supported, and Edit Mode layout switching
--- would fight the profile system. Instead, opening Edit Mode unlocks them:
--- the green overlay appears, drag to move, right-click it for the options
--- panel. Leaving Edit Mode restores the lock state you had before.
---------------------------------------------------------------------------------
-
-local editModeHooked  = false
-local editModeUnlockedByUs = false
-
-local function OnEditModeEnter()
-    if not container or not db then return end
-    if db.locked then
-        editModeUnlockedByUs = true
-        SetLocked(false)
-        Print("Edit Mode: raid frames unlocked — drag the green overlay, "
-            .. "right-click it for settings.")
-    end
-end
-
-local function OnEditModeExit()
-    if editModeUnlockedByUs then
-        editModeUnlockedByUs = false
-        SetLocked(true)
-    end
-end
-
-local function HookEditMode()
-    if editModeHooked then return true end
-    local mgr = _G.EditModeManagerFrame
-    if not mgr or not mgr.HookScript then return false end
-    mgr:HookScript("OnShow", OnEditModeEnter)
-    mgr:HookScript("OnHide", OnEditModeExit)
-    editModeHooked = true
-    -- already in Edit Mode when we hooked (e.g. Blizzard_EditMode just loaded)
-    if mgr:IsShown() then OnEditModeEnter() end
-    return true
 end
 
 --------------------------------------------------------------------------------
@@ -2590,8 +2547,6 @@ local function OnEvent(self, event, arg1)
             db = profile or OldRaidFramesDB   -- fallback: single flat config
             DeepFill(db, DEFAULTS)
             ns.MigrateProfile(db)
-        elseif arg1 == "Blizzard_EditMode" then
-            HookEditMode()   -- load-on-demand on some clients
         end
         return
     end
@@ -2631,7 +2586,6 @@ local function OnEvent(self, event, arg1)
         or event == "UNIT_PET" or event == "PLAYER_ROLES_ASSIGNED" then
         if event == "PLAYER_ENTERING_WORLD" then
             if db.hideBlizzard then HideBlizzardRaidFrames() end
-            HookEditMode()
         end
         unitMapDirty = true
         UpdateTitles()
@@ -2863,7 +2817,6 @@ function driver.Setup()
 
     DoApplyLayout()
     UpdateTitles()
-    HookEditMode()
 
     -- unfiltered event registration: secure header children fire against
     -- their own tokens; RegisterUnitEvent would silently drop them

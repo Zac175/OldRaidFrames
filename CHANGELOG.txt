@@ -1,6 +1,10 @@
 OldRaidFrames - Changelog
 =========================
 
+v1.1.5 (2026-12-15)
+- Opening the game's Edit Mode no longer unlocks the raid frames. Move them
+  with Unlock (move frames) in the options window or /orf unlock.
+
 v1.1.4 (2026-12-11)
 - The resurrection icon could stay on players who were already back up.
   It now shows only on the dead, and goes as soon as they are alive.

@@ -1,4 +1,4 @@
-# OldRaidFrames 1.1.4
+# OldRaidFrames 1.1.5
 
 Faithful recreation of the **pre-1.15.9 Classic Era compact raid frames** (the
 Wrath-derived CUF look), with a full options panel, pullout-style Main Tank
@@ -15,13 +15,10 @@ folder, the same files.
   ESC closes it.
 - **Moving**: click **Unlock (move frames)** in the panel (or `/orf unlock`),
   drag the green overlay anywhere, then Lock. Position is saved.
-- **Edit Mode (1.15.9)**: opening Blizzard's Edit Mode unlocks the frames
-  automatically — drag the green overlay to move them, **right-click** it to
-  open the options panel, and closing Edit Mode restores the lock. The frames
-  themselves are not Edit Mode *systems* (custom secure headers can't be, and
-  Edit Mode layout switching would fight the profile system), so they don't
-  appear in its grid or snapping — position lives in your OldRaidFrames
-  profile instead.
+- **Edit Mode (1.15.9)**: Blizzard's Edit Mode leaves the frames alone; move
+  them with Unlock as above. They are not Edit Mode *systems* (custom secure
+  headers can't be, and Edit Mode layout switching would fight the profile
+  system), so position lives in your OldRaidFrames profile.
 - **`/orf profile`** — profile manager (see below).
 - `/orf help` — full slash command list (everything in the panel also has a
   slash command).
