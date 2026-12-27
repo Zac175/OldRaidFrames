@@ -1,6 +1,9 @@
 OldRaidFrames - Changelog
 =========================
 
+v1.1.6 (2026-12-26)
+- The options window opens and closes with a smoother fade.
+
 v1.1.5 (2026-12-15)
 - Opening the game's Edit Mode no longer unlocks the raid frames. Move them
   with Unlock (move frames) in the options window or /orf unlock.
