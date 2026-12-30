@@ -1,6 +1,10 @@
 OldRaidFrames - Changelog
 =========================
 
+v1.1.7 (2026-12-29)
+- The "loaded" and "profile in use" lines in chat show once after an install
+  or an update, not at every login.
+
 v1.1.6 (2026-12-26)
 - The options window opens and closes with a smoother fade.
 

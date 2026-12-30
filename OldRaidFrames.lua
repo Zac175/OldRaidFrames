@@ -30,7 +30,7 @@
 --------------------------------------------------------------------------------
 
 local ADDON_NAME, ns = ...
-local VERSION = "1.1.6"
+local VERSION = "1.1.7"
 local db   -- active profile table; re-pointed by ns.SetDB on a profile switch
 
 -- the modern clients (WoW Forever, Retail) have issecretvalue; Era and TBC
@@ -2884,14 +2884,23 @@ function driver.Setup()
         end)
     end
 
-    Print(VERSION .. " loaded — |cffffffff/orf|r opens options, |cffffffff/orf unlock|r moves frames, "
-        .. "|cffffffff/orf profile|r manages profiles.")
+    -- The login lines, once per version: they print on the first login
+    -- after an install or an update, on any character of the account, and
+    -- stay out of the chat after that (OldRaidFramesDB.loginLinesVersion,
+    -- beside the profiles, in none of them). The one-time note about the
+    -- Default profile always prints.
+    local announce = (OldRaidFramesDB.loginLinesVersion ~= VERSION)
+    OldRaidFramesDB.loginLinesVersion = VERSION
+    if announce then
+        Print(VERSION .. " loaded — |cffffffff/orf|r opens options, |cffffffff/orf unlock|r moves frames, "
+            .. "|cffffffff/orf profile|r manages profiles.")
+    end
     if ns.Profiles and ns.Profiles.Ready() then
         if ns.Profiles.migrated then
             Print("your existing settings became the |cffFFD100Default|r profile — "
                 .. "other characters can pick it in |cffffffff/orf profile|r.")
         end
-        Print("profile in use: |cffFFD100" .. ns.Profiles.Current() .. "|r")
+        if announce then Print("profile in use: |cffFFD100" .. ns.Profiles.Current() .. "|r") end
     end
 end
 
